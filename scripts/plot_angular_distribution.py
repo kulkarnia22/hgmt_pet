@@ -3,12 +3,13 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator, FuncFormatter
 
 # File paths
-all_angles_file = "plots/angular_output.txt"
-detected_angles_file = "plots/det_angule_output.txt"
+"""all_angles_file = "plots/angular_output.txt"
+detected_angles_file = "plots/det_angule_output.txt"""
+
 
 # Load angle data
-all_angles = np.loadtxt(all_angles_file)
-detected_angles = np.loadtxt(detected_angles_file)
+all_angles = np.fromfile("data/angular_output.data", dtype=np.float64)
+detected_angles = np.fromfile("data/det_angle_output.data", dtype=np.float64)
 
 # Histogram parameters
 num_bins = 100
@@ -58,7 +59,7 @@ plt.xlabel("Primary Electron Scattering Angle(radians)", fontsize = 14)
 plt.ylabel("Fraction of All Primary Electrons", fontsize = 14)
 plt.title("Angular Distributions of First Scatters", fontsize = 14)
 plt.tight_layout()
-plt.savefig("plots/angular_dist.png")
+plt.savefig("plots/angular_dist_val.png")
 plt.show()
 
 

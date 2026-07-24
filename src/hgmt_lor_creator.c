@@ -90,11 +90,13 @@ FILE *scattered_tof;
 FILE *non_scattered_tof;
 FILE *scattered_impact;
 FILE *non_scattered_impact;
-//FILE *angular_output;
-//FILE *det_angle;
-//FILE *energy_dist;
-//FILE *energy_det;
-//FILE *det_check;
+FILE *angular_output;
+FILE *det_angle;
+FILE *energy_dist;
+FILE *energy_det;
+FILE *det_check;
+FILE *lor_output_truth;
+
 pthread_mutex_t read_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_mutex_t write_lock = PTHREAD_MUTEX_INITIALIZER;
 primitive_lor create_prim_lor(hit_split split) {
@@ -125,9 +127,9 @@ double impact_parameter(vec3d loc1, vec3d loc2, double tof1, double tof2,
   return vec_mag(vec_rejection(vec_sub(estimated_loc, true_center), c));
 }
 
-/*void angle_from_gamma(annihilation annihil){
+void angle_from_gamma(annihilation annihil){
 
-  printing to angular output file
+  /*printing to angular output file
   need to figure out angle between outgoing electron and incoming gamma
   do I have information for the direction of the incoming gamma? Yes, I can 
   find this out from the ground truth lor. If I have position of event[0] from
@@ -135,7 +137,7 @@ double impact_parameter(vec3d loc1, vec3d loc2, double tof1, double tof2,
   from one to the other. Photon1 direction vector will be give by photon1_pos - photon2_pos
   and vice versa for Photon2 direction vector. In that case this should be done in
   debug_annihilation.
-  print_double(path->events[0]->direction, );
+  print_double(path->events[0]->direction, );*/
 
     photon_path path1 = annihil.photon1;
     photon_path path2 = annihil.photon2;
@@ -158,7 +160,7 @@ double impact_parameter(vec3d loc1, vec3d loc2, double tof1, double tof2,
 
     print_double(p1_angle, angular_output);
     print_double(p2_angle, angular_output);
-}*/
+}
 
 // gets the detector an event happened in. return -1 if it didn't happen in a
 // detector
@@ -204,6 +206,11 @@ lor create_lor(primitive_lor *prim_lor) {
     new_lor.covariance = sym_add(new_lor.covariance, nc_cov);
   }
   //double max_eigen_val = sym_max_eigenvalue(nc_cov);
+  vec3d dummy;
+  dummy.x = 20;
+  dummy.y = 20;
+  dummy.z = 20;
+  new_lor.covariance = hit_covariance(dummy);
   return new_lor;
 }
 
@@ -269,11 +276,11 @@ int debug_path(photon_path *path, debug_context context) {
   }
 
   //printing to energy distribution file
-  /*double energy_check = path->events[0]->energy;
+  double energy_check = path->events[0]->energy;
   print_double(energy_check, energy_dist);
   if (path->events[0]->detected){
     print_double(energy_check, energy_det);
-  }*/
+  }
 
  //figure out which cut the photon got to, format is: if (not cut n) cut=n-1
   int cut;
@@ -431,14 +438,14 @@ void *worker(void *arg) {
             hit_third_counter ++;
         }
     }
-    /*if (annihil.photon1.num_events > 0 &&
+    if (annihil.photon1.num_events > 0 &&
     annihil.photon1.events != NULL &&
     annihil.photon1.events[0] != NULL &&
     annihil.photon2.num_events > 0 &&
     annihil.photon2.events != NULL &&
     annihil.photon2.events[0] != NULL){
         angle_from_gamma(annihil);
-    }*/
+    }
     
 
     debug_context context = {0};
@@ -455,6 +462,15 @@ void *worker(void *arg) {
     }*/
     primitive_lor prim_lor;
     lor new_lor;
+    lor new_lor_truth;
+    //printf("origin = (%f, %f, %f)\n", annihil.origin.x, annihil.origin.y, annihil.origin.z);
+    new_lor_truth.center = annihil.center;
+    vec3d dummy;
+    dummy.x = 20;
+    dummy.y = 20;
+    dummy.z = 20;
+    new_lor_truth.covariance = hit_covariance(dummy);
+
     if (split.num_hits1 >= 1 && split.num_hits2 >= 1) { 
       lor_count ++;
       prim_lor = create_prim_lor(split);
@@ -478,7 +494,16 @@ void *worker(void *arg) {
         print_double(tof_diff, non_scattered_tof);
       }
     }
+
+    //need to write non detected statistics here. But don't want weird stuff to happen again
+    //need to understand why that happened the first time. 
+
     pthread_mutex_lock(&write_lock);
+    //print_lor(&new_lor_truth, lor_output_truth);
+    //looking at non detected statistics here
+    if(context.prim_lor == NULL){
+
+    }
     debug_all(context);
     if (context.prim_lor != NULL) {
       double hit1_photon = context.prim_lor->hit1.source->parent_gamma_energy;
@@ -549,6 +574,7 @@ void *worker(void *arg) {
             fwrite(&hit2_photon, sizeof(double), 1, incoming_photons_sixthscattered);
         }
       }
+
       if (writing_to_lor){
         //writing configs and lor structs
         uint first_num = context.prim_lor->hit1.source->number;
@@ -567,6 +593,7 @@ void *worker(void *arg) {
         print_vec(context.prim_lor->hit1.position, lor_file_no_tof);
         print_vec(context.prim_lor->hit2.position, lor_file_no_tof);
         print_lor(&new_lor, lor_output);
+        print_lor(&new_lor_truth, lor_output_truth);
       }
     }
     pthread_mutex_unlock(&write_lock);
@@ -670,8 +697,8 @@ int main(int argc, char **argv) {
   }*/
 
   //making angle info files
-  /*char *angular_file_loc;
-  asprintf(&angular_file_loc, "%sangular_ouput.data", args[2]);
+  char *angular_file_loc;
+  asprintf(&angular_file_loc, "%sangular_output.data", args[2]);
   angular_output = fopen(angular_file_loc, "wb");
   free(angular_file_loc);
 
@@ -689,7 +716,7 @@ int main(int argc, char **argv) {
   char *energy_det_loc;
   asprintf(&energy_det_loc, "%senergy_det.data", args[2]);
   energy_det = fopen(energy_det_loc, "wb");
-  free(energy_det_loc);*/
+  free(energy_det_loc);
 
   // opens up a .lor file to output each LOR into
   // can change HGMTDerenzo.lor to HGMTPoint.lor and vice versa
@@ -817,14 +844,19 @@ int main(int argc, char **argv) {
 
   if (writing_to_lor) {
     char *lor_file_loc;
-    asprintf(&lor_file_loc, "%sHGMTPointVac.lor", args[2]);
+    asprintf(&lor_file_loc, "%sHGMTNEMAIQ_1st100k.lor", args[2]);
     lor_output = fopen(lor_file_loc, "wb");
     free(lor_file_loc);
 
     char *lor_no_tof_file_loc;
-    asprintf(&lor_no_tof_file_loc, "%sHGMTPointVac_no_tof.lor", args[2]);
+    asprintf(&lor_no_tof_file_loc, "%sHGMTPointVac_no_tof_zprof.lor", args[2]);
     lor_file_no_tof = fopen(lor_no_tof_file_loc, "wb");
     free(lor_no_tof_file_loc);
+
+    char *lor_file_truth_loc;
+    asprintf(&lor_file_truth_loc, "%sHGMTNEMAIQ_1st100k_truthtest.lor", args[2]);
+    lor_output_truth = fopen(lor_file_truth_loc, "wb");
+    free(lor_file_truth_loc);
   }
 
   //opens lor configuration file
@@ -997,7 +1029,7 @@ int main(int argc, char **argv) {
   if(non_scattered_impact != NULL){
     fclose(non_scattered_impact);
   }
-  /*if (angular_output != NULL){
+  if (angular_output != NULL){
     fclose(angular_output);
   }
   if (det_angle != NULL){
@@ -1008,6 +1040,9 @@ int main(int argc, char **argv) {
   }
   if (energy_det != NULL){
     fclose(energy_det);
-  }*/
+  }
+  if (lor_output_truth != NULL){
+    fclose(lor_output_truth);
+  }
   return 0;
 }

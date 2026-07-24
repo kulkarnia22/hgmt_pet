@@ -1,0 +1,61 @@
+nohup: ignoring input
+First pass, creating heatmap as first guess...
+X_LENGTH = 35.0 | Y_LENGTH = 35.0 | Z_LENGTH = 10.0 cm
+Total LORs: 77927338 | In-bounds: 32024904
+Initializing threads...
+Starting convergence loop...
+
+Iteration 1/100 | Change (MAE): 3.075989e-02 | Background: 3.906524e-02
+Iteration 2/100 | Change (MAE): 1.916363e-02 | Background: 4.086152e-02
+Iteration 3/100 | Change (MAE): 1.502711e-02 | Background: 4.093527e-02
+Iteration 4/100 | Change (MAE): 1.301248e-02 | Background: 4.094046e-02
+Iteration 5/100 | Change (MAE): 1.180630e-02 | Background: 4.094126e-02
+Iteration 6/100 | Change (MAE): 1.098435e-02 | Background: 4.094123e-02
+Iteration 7/100 | Change (MAE): 1.037058e-02 | Background: 4.094087e-02
+Iteration 8/100 | Change (MAE): 9.881790e-03 | Background: 4.094033e-02
+Iteration 9/100 | Change (MAE): 9.475253e-03 | Background: 4.093969e-02
+Iteration 10/100 | Change (MAE): 9.126360e-03 | Background: 4.093900e-02
+Iteration 11/100 | Change (MAE): 8.820514e-03 | Background: 4.093828e-02
+Iteration 12/100 | Change (MAE): 8.548258e-03 | Background: 4.093754e-02
+Iteration 13/100 | Change (MAE): 8.302948e-03 | Background: 4.093681e-02
+Iteration 14/100 | Change (MAE): 8.079587e-03 | Background: 4.093608e-02
+Iteration 15/100 | Change (MAE): 7.874701e-03 | Background: 4.093536e-02
+Iteration 16/100 | Change (MAE): 7.685452e-03 | Background: 4.093465e-02
+Iteration 17/100 | Change (MAE): 7.509803e-03 | Background: 4.093396e-02
+Iteration 18/100 | Change (MAE): 7.345997e-03 | Background: 4.093328e-02
+Iteration 19/100 | Change (MAE): 7.192615e-03 | Background: 4.093261e-02
+Iteration 20/100 | Change (MAE): 7.048475e-03 | Background: 4.093195e-02
+Iteration 21/100 | Change (MAE): 6.912526e-03 | Background: 4.093131e-02
+Iteration 22/100 | Change (MAE): 6.783986e-03 | Background: 4.093068e-02
+Iteration 23/100 | Change (MAE): 6.662157e-03 | Background: 4.093006e-02
+Iteration 24/100 | Change (MAE): 6.546410e-03 | Background: 4.092946e-02
+Iteration 25/100 | Change (MAE): 6.436209e-03 | Background: 4.092886e-02
+Iteration 26/100 | Change (MAE): 6.331094e-03 | Background: 4.092828e-02
+Iteration 27/100 | Change (MAE): 6.230646e-03 | Background: 4.092771e-02
+Iteration 28/100 | Change (MAE): 6.134456e-03 | Background: 4.092715e-02
+Iteration 29/100 | Change (MAE): 6.042212e-03 | Background: 4.092659e-02
+Iteration 30/100 | Change (MAE): 5.953604e-03 | Background: 4.092605e-02
+Iteration 31/100 | Change (MAE): 5.868401e-03 | Background: 4.092552e-02
+Iteration 32/100 | Change (MAE): 5.786373e-03 | Background: 4.092500e-02
+Iteration 33/100 | Change (MAE): 5.707292e-03 | Background: 4.092449e-02
+Iteration 34/100 | Change (MAE): 5.630934e-03 | Background: 4.092398e-02
+Iteration 35/100 | Change (MAE): 5.557165e-03 | Background: 4.092348e-02
+Iteration 36/100 | Change (MAE): 5.485819e-03 | Background: 4.092300e-02
+Iteration 37/100 | Change (MAE): 5.416788e-03 | Background: 4.092251e-02
+Iteration 38/100 | Change (MAE): 5.349922e-03 | Background: 4.092204e-02
+Iteration 39/100 | Change (MAE): 5.285095e-03 | Background: 4.092158e-02
+Iteration 40/100 | Change (MAE): 5.222182e-03 | Background: 4.092112e-02
+Iteration 41/100 | Change (MAE): 5.161073e-03 | Background: 4.092067e-02
+Iteration 42/100 | Change (MAE): 5.101690e-03 | Background: 4.092022e-02
+Iteration 43/100 | Change (MAE): 5.043945e-03 | Background: 4.091978e-02
+Iteration 44/100 | Change (MAE): 4.987750e-03 | Background: 4.091935e-02
+Iteration 45/100 | Change (MAE): 4.933028e-03 | Background: 4.091893e-02
+Iteration 46/100 | Change (MAE): 4.879710e-03 | Background: 4.091851e-02
+Iteration 47/100 | Change (MAE): 4.827731e-03 | Background: 4.091809e-02
+Iteration 48/100 | Change (MAE): 4.777042e-03 | Background: 4.091769e-02
+Iteration 49/100 | Change (MAE): 4.727573e-03 | Background: 4.091728e-02
+Iteration 50/100 | Change (MAE): 4.679266e-03 | Background: 4.091689e-02
+Iteration 51/100 | Change (MAE): 4.632079e-03 | Background: 4.091650e-02
+Iteration 52/100 | Change (MAE): 4.585970e-03 | Background: 4.091611e-02
+Iteration 53/100 | Change (MAE): 4.540877e-03 | Background: 4.091573e-02
+Iteration 54/100 | Change (MAE): 4.49

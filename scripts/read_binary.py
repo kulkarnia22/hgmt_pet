@@ -16,7 +16,7 @@ print(photon_data[:100])"""
 
 import numpy as np
 
-filename = "data/HGMTPointVac.lor"
+filename = "data/HGMTNEMAIQ_1st100k_truthtest.lor"
 
 # Each LOR has 9 doubles
 lor_size = 9
@@ -34,5 +34,7 @@ for i in range(min(20, len(lors))):
     
     print(f"LOR {i}:")
     print(f"  center = ({x:.4f}, {y:.4f}, {z:.4f})")
-    print(f"  covariance = [{c_xx:.4f}, {c_xy:.4f}, {c_xz:.4f}, {c_yy:.4f}, {c_yz:.4f}, {c_zz:.4f}]")
+    #print(f"  covariance = [{c_xx:.4f}, {c_xy:.4f}, {c_xz:.4f}, {c_yy:.4f}, {c_yz:.4f}, {c_zz:.4f}]")
     print()
+
+

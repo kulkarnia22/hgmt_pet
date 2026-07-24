@@ -71,7 +71,7 @@ sym_matrix hit_covariance(vec3d position) {
   return covariance;
 }
 
-lor create_lor_from_nema(nema_lor *n) {
+bool create_lor_from_nema(nema_lor *n, lor *out_lor) {
 
   vec3d a = n->pos1;
   vec3d b = n->pos2;
@@ -89,6 +89,15 @@ lor create_lor_from_nema(nema_lor *n) {
 
   vec3d annihilation_loc =
       vec_add(geometric_center, displacement_from_center);
+    
+  // Angular filter — reject LORs that are too tangential
+  //bool check = 1;
+  vec3d radial = vec_norm(annihilation_loc);
+  double cos_angle = fabs(vec_dot(radial, c_hat));
+  double cos_threshold = cos(30.0 * M_PI / 180.0);  // cos(30°) ≈ 0.866
+  if (cos_angle < cos_threshold)
+    return 0;
+    //check = 0;
 
   lor new_lor;
   new_lor.center = annihilation_loc;
@@ -111,13 +120,16 @@ lor create_lor_from_nema(nema_lor *n) {
   new_lor.covariance =
       sym_add(new_lor.covariance,
               sym_scale(sym_proj(c_hat),
-                        0.5 * SPD_LGHT * SPD_LGHT * TIME_VAR));
+                        0.25 * SPD_LGHT * SPD_LGHT * TIME_VAR));
 
   if (NONCOLLINEARITY) {
     new_lor.covariance = sym_add(new_lor.covariance, nc_cov);
   }
 
-  return new_lor;
+  *out_lor = new_lor;
+
+  //return check;
+  return 1;
 }
 
 int main(int argc, char **argv) {
@@ -144,11 +156,13 @@ int main(int argc, char **argv) {
 
   while (read_nema_lor(&raw_nema, input_file)) {
     nema_lor smeared = apply_hit_uncertainty(&raw_nema);
-    lor out_lor = create_lor_from_nema(&smeared);
+    lor out_lor;
+    if (create_lor_from_nema(&smeared, &out_lor)){
+        print_lor(&out_lor, output_file);
+        count++;
 
-    print_lor(&out_lor, output_file);
+    }
 
-    count++;
     if (count % 100000000 == 0) {
         printf("Processed %llu LORs\n", count);
     }

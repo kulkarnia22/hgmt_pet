@@ -39,8 +39,8 @@ import numpy as np
 # ===============================
 
 # Input / output
-LOR_FILE = "data/HGMTPointVac_no_tof.lor"   # 6 float64 per event: x1 y1 z1 x2 y2 z2 (mm)
-OUT_FILE = "data/image_fbp.voxels"
+LOR_FILE = "data/HGMTPointVac_no_tof_zprof.lor"   # 6 float64 per event: x1 y1 z1 x2 y2 z2 (mm)
+OUT_FILE = "data/image_fbp_zprof.voxels"
 DTYPE = np.float64                   # must match how you wrote the file (double -> float64)
 
 # Reconstruction grid (cm)
@@ -49,21 +49,21 @@ R_IMG = 10     # transverse half-FOV (cm). Reconstruct x,y in [-R_IMG, +R_IMG]
 DX = 0.03       # pixel size (cm) in x/y
 
 # Axial slab (cm) to reconstruct (you can keep small for point source)
-Z_MIN = -0.05
-Z_MAX =  0.05
+Z_MIN = -0.1
+Z_MAX =  0.1
 DZ = 0.1
 
 # Sinogram sampling
 N_PHI = 360      # angles in [0, pi). 180 is a good start; 360 is ok once stable.
-DS = DX          # s-bin spacing (mm)
-S_MAX = 2*R_IMG    # max |s| (mm) for sinogram
+DS = DX          # s-bin spacing (cm)
+S_MAX = 2*R_IMG    # max |s| (cm) for sinogram
 
 # "Manual MSRB" parameters (continuous-z)
 MSRB_HALF_SLICES = 0          # each LOR contributes to k0-MS..k0+MS (so 2 => 5 slices)
 MSRB_KERNEL = "tri"           # "tri" or "gauss"
-MSRB_WIDTH_MM = 2.0 * DZ      # kernel width parameter in mm:
-                              # tri: weights go to 0 at |dz|=MSRB_WIDTH_MM
-                              # gauss: sigma = MSRB_WIDTH_MM
+MSRB_WIDTH_MM = 2.0 * DZ      # kernel width parameter in cm:
+                              # tri: weights go to 0 at |dz|=MSRB_WIDTH_CM
+                              # gauss: sigma = MSRB_WIDTH_CM
 
 # Filter
 FILTER_WINDOW = "none"        # "none" (pure ramp), "hann" (debug), "shepp" (debug)

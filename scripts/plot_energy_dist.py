@@ -2,8 +2,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Load energy values from text files
-all_energies = np.loadtxt("data/energy_dist.txt")
-detected_energies = np.loadtxt("data/energy_det.txt")
+"""all_energies = np.loadtxt("data/energy_dist.txt")
+detected_energies = np.loadtxt("data/energy_det.txt")"""
+
+all_energies = np.fromfile("data/energy_dist.data", dtype=np.float64)
+detected_energies = np.fromfile("data/energy_det.data", dtype=np.float64)
 
 """print("detected energies > 250: " + str(np.sum(detected_energies > 250)/len(detected_energies)))
 print("all energies > 250: " + str(np.sum(all_energies > 250)/len(all_energies)))""" 
@@ -38,5 +41,5 @@ plt.xlabel('Primary Electron Energy (keV)', fontsize = 14)
 plt.ylabel('Fraction of all Primary Electrons', fontsize = 14)
 plt.title('Energy Distribution of First Scattered Electrons', fontsize = 14)
 plt.tight_layout()
-plt.savefig("plots/energy_distribution.png")
+plt.savefig("plots/energy_distribution_val.png")
 plt.show()
