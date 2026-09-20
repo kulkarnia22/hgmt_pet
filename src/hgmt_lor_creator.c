@@ -14,6 +14,8 @@
 #include "pore_geometry.h"
 
 #define THREADS 20
+#define PHANTOM_RADIUS_CM 15.0
+
 double eff_by_energy[COLS];
 double energies_keV[RANGE_COLS];
 double ranges_mm[RANGE_COLS]; 
@@ -58,6 +60,14 @@ bool debug_options[NUM_DEBUG_OPTIONS];
 FILE *debug[NUM_DEBUG_OPTIONS];
 FILE *visualization;
 FILE *lor_output;
+FILE *lor_output_cut6;
+FILE *lor_output_cut12;
+FILE *lor_output_cut18;
+FILE *lor_output_cut24;
+FILE *lor_output_cut25;
+FILE *lor_output_cut27;
+FILE *lor_output_cut28;
+FILE *lor_output_cut29;
 FILE *eff_table_file;
 FILE *energy_and_range_file;
 FILE *input_file;
@@ -125,6 +135,75 @@ double impact_parameter(vec3d loc1, vec3d loc2, double tof1, double tof2,
   vec3d displacement_from_center = vec_scale(c_hat, SPD_LGHT * delta_t * 0.5);
   vec3d estimated_loc = vec_add(geometric_center, displacement_from_center);
   return vec_mag(vec_rejection(vec_sub(estimated_loc, true_center), c));
+}
+
+
+double distance_to_transverse_boundary(vec3d center, vec3d direction) {
+
+    double x0 = center.x;
+    double y0 = center.y;
+
+    double ux = direction.x;
+    double uy = direction.y;
+
+    // Project LOR direction into x-y
+    double transverse_norm = sqrt(ux * ux + uy * uy);
+
+    if (transverse_norm < 1.0e-12)
+        return -1.0;
+
+    ux /= transverse_norm;
+    uy /= transverse_norm;
+
+    // Solve:
+    //
+    // (x0 + L ux)^2 + (y0 + L uy)^2 = R^2
+    //
+
+    double b = x0 * ux + y0 * uy;
+
+    double c =
+        x0 * x0 +
+        y0 * y0 -
+        PHANTOM_RADIUS_CM * PHANTOM_RADIUS_CM;
+
+    double discriminant =
+        b * b - c;
+
+    if (discriminant < 0.0)
+        return -1.0;
+
+    return -b + sqrt(discriminant);
+}
+
+double reconstructed_path_length(lor *new_lor,
+                                 primitive_lor *prim_lor) {
+
+    // LOR direction from hit 1 -> hit 2
+    vec3d direction =
+        vec_norm(
+            vec_sub(
+                prim_lor->hit2.position,
+                prim_lor->hit1.position));
+
+    // Opposite direction
+    vec3d opposite =
+        vec_scale(direction, -1.0);
+
+    double L1 =
+        distance_to_transverse_boundary(
+            new_lor->center,
+            direction);
+
+    double L2 =
+        distance_to_transverse_boundary(
+            new_lor->center,
+            opposite);
+
+    if (L1 < 0.0 || L2 < 0.0)
+        return -1.0;
+
+    return L1 + L2;
 }
 
 void angle_from_gamma(annihilation annihil){
@@ -463,6 +542,7 @@ void *worker(void *arg) {
     primitive_lor prim_lor;
     lor new_lor;
     lor new_lor_truth;
+    double path_length = 0.0;
     //printf("origin = (%f, %f, %f)\n", annihil.origin.x, annihil.origin.y, annihil.origin.z);
     new_lor_truth.center = annihil.center;
     vec3d dummy;
@@ -477,6 +557,12 @@ void *worker(void *arg) {
       new_lor = create_lor(&prim_lor);
       context.prim_lor = &prim_lor;
       context.lor = &new_lor;
+
+      path_length =
+        reconstructed_path_length(
+            &new_lor,
+            &prim_lor);
+
       bool scattered = is_scattered(&annihil);
       vec3d loc1 = prim_lor.hit1.position;
       vec3d loc2 = prim_lor.hit2.position;
@@ -501,9 +587,6 @@ void *worker(void *arg) {
     pthread_mutex_lock(&write_lock);
     //print_lor(&new_lor_truth, lor_output_truth);
     //looking at non detected statistics here
-    if(context.prim_lor == NULL){
-
-    }
     debug_all(context);
     if (context.prim_lor != NULL) {
       double hit1_photon = context.prim_lor->hit1.source->parent_gamma_energy;
@@ -594,6 +677,30 @@ void *worker(void *arg) {
         print_vec(context.prim_lor->hit2.position, lor_file_no_tof);
         print_lor(&new_lor, lor_output);
         print_lor(&new_lor_truth, lor_output_truth);
+
+        if (path_length > 6.0)
+            print_lor(&new_lor, lor_output_cut6);
+
+        if (path_length > 12.0)
+            print_lor(&new_lor, lor_output_cut12);
+
+        if (path_length > 18.0)
+            print_lor(&new_lor, lor_output_cut18);
+
+        if (path_length > 24.0)
+            print_lor(&new_lor, lor_output_cut24);
+
+        if (path_length > 25.0)
+            print_lor(&new_lor, lor_output_cut25);
+        
+        if (path_length > 27.0)
+            print_lor(&new_lor, lor_output_cut27);
+        
+        if (path_length > 28.0)
+            print_lor(&new_lor, lor_output_cut28);
+
+        if (path_length > 29.5)
+            print_lor(&new_lor, lor_output_cut29);
       }
     }
     pthread_mutex_unlock(&write_lock);
@@ -844,7 +951,7 @@ int main(int argc, char **argv) {
 
   if (writing_to_lor) {
     char *lor_file_loc;
-    asprintf(&lor_file_loc, "%sHGMTNEMAIQ_1st100k.lor", args[2]);
+    asprintf(&lor_file_loc, "%sHGMTNEMAIQ_10th100.lor", args[2]);
     lor_output = fopen(lor_file_loc, "wb");
     free(lor_file_loc);
 
@@ -854,9 +961,50 @@ int main(int argc, char **argv) {
     free(lor_no_tof_file_loc);
 
     char *lor_file_truth_loc;
-    asprintf(&lor_file_truth_loc, "%sHGMTNEMAIQ_1st100k_truthtest.lor", args[2]);
+    asprintf(&lor_file_truth_loc, "%sHGMTNEMAIQ_1st100_truthtest.lor", args[2]);
     lor_output_truth = fopen(lor_file_truth_loc, "wb");
     free(lor_file_truth_loc);
+
+    char *cut6_file_loc;
+    asprintf(&cut6_file_loc, "%sHGMTNEMAIQ_10th100cut6.lor", args[2]);
+    lor_output_cut6 = fopen(cut6_file_loc, "wb");
+    free(cut6_file_loc);
+
+    char *cut12_file_loc;
+    asprintf(&cut12_file_loc, "%sHGMTNEMAIQ_10th100cut12.lor", args[2]);
+    lor_output_cut12 = fopen(cut12_file_loc, "wb");
+    free(cut12_file_loc);
+
+    char *cut18_file_loc;
+    asprintf(&cut18_file_loc, "%sHGMTNEMAIQ_10th100cut18.lor", args[2]);
+    lor_output_cut18 = fopen(cut18_file_loc, "wb");
+    free(cut18_file_loc);
+
+    char *cut24_file_loc;
+    asprintf(&cut24_file_loc, "%sHGMTNEMAIQ_10th100cut24.lor", args[2]);
+    lor_output_cut24 = fopen(cut24_file_loc, "wb");
+    free(cut24_file_loc);
+
+    char *cut25_file_loc;
+    asprintf(&cut25_file_loc, "%sHGMTNEMAIQ_10th100cut25.lor", args[2]);
+    lor_output_cut25 = fopen(cut25_file_loc, "wb");
+    free(cut25_file_loc);
+
+    char *cut27_file_loc;
+    asprintf(&cut27_file_loc, "%sHGMTNEMAIQ_10th100cut27.lor", args[2]);
+    lor_output_cut27 = fopen(cut27_file_loc, "wb");
+    free(cut27_file_loc);
+
+    char *cut28_file_loc;
+    asprintf(&cut28_file_loc, "%sHGMTNEMAIQ_10th100cut28.lor", args[2]);
+    lor_output_cut28 = fopen(cut28_file_loc, "wb");
+    free(cut28_file_loc);
+
+    char *cut29_file_loc;
+    asprintf(&cut29_file_loc, "%sHGMTNEMAIQ_10th100cut29.lor", args[2]);
+    lor_output_cut29 = fopen(cut29_file_loc, "wb");
+    free(cut29_file_loc);
+
   }
 
   //opens lor configuration file
@@ -1043,6 +1191,30 @@ int main(int argc, char **argv) {
   }
   if (lor_output_truth != NULL){
     fclose(lor_output_truth);
+  }
+  if (lor_output_cut6 != NULL){
+    fclose(lor_output_cut6);
+  }
+  if (lor_output_cut12 != NULL){
+    fclose(lor_output_cut12);
+  }
+  if (lor_output_cut18 != NULL){
+    fclose(lor_output_cut18);
+  }
+  if (lor_output_cut24 != NULL){
+    fclose(lor_output_cut24);
+  }
+  if (lor_output_cut25 != NULL){
+    fclose(lor_output_cut25);
+  }
+  if (lor_output_cut27 != NULL){
+    fclose(lor_output_cut27);
+  }
+  if (lor_output_cut28 != NULL){
+    fclose(lor_output_cut28);
+  }
+  if (lor_output_cut29 != NULL){
+    fclose(lor_output_cut29);
   }
   return 0;
 }
