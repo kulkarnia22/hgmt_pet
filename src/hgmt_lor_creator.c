@@ -285,11 +285,11 @@ lor create_lor(primitive_lor *prim_lor) {
     new_lor.covariance = sym_add(new_lor.covariance, nc_cov);
   }
   //double max_eigen_val = sym_max_eigenvalue(nc_cov);
-  vec3d dummy;
+  /*vec3d dummy;
   dummy.x = 20;
   dummy.y = 20;
   dummy.z = 20;
-  new_lor.covariance = hit_covariance(dummy);
+  new_lor.covariance = hit_covariance(dummy);*/
   return new_lor;
 }
 
@@ -951,7 +951,7 @@ int main(int argc, char **argv) {
 
   if (writing_to_lor) {
     char *lor_file_loc;
-    asprintf(&lor_file_loc, "%sHGMTNEMAIQ_10th100.lor", args[2]);
+    asprintf(&lor_file_loc, "%sHGMT_Mini_Derenzo_check.lor", args[2]);
     lor_output = fopen(lor_file_loc, "wb");
     free(lor_file_loc);
 

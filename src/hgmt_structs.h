@@ -13,9 +13,9 @@ extern int count1;
 #define KAPTON_RHO_G_CM3 1.42
 #define SPD_LGHT 29.9792458 // cm/ns
 #define REST_ENERGY 511.0   // KeV
-#define LONG_UNC 0.07014  //0.03       // cm
-#define CIRC_UNC 0.0989  //0.03      // cm
-#define RAD_UNC 0.73  //0.01         // cm 1 inch of sqrt 12
+#define LONG_UNC 0.07014 //0.03       // cm
+#define CIRC_UNC 0.0989 //0.03       // cm
+#define RAD_UNC 0.73 //0.01       // cm 1 inch of sqrt 12
 #define TIME_UNC 0.05        // ns
 #define DETECTOR_THICKNESS 2.54
 #define DETECTOR_SEGMENTATION 0
